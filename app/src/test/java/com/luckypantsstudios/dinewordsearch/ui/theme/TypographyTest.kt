@@ -20,10 +20,11 @@ class TypographyTest {
     @Test
     fun splashStylesContainDesignTokens() {
         assertEquals(TextStyle(fontFamily = NavajoVerdana, fontWeight = FontWeight.Normal, fontSize = 72.sp, lineHeight = 80.sp), SplashWordmark)
-        assertEquals(TextStyle(fontFamily = NavajoVerdana, fontWeight = FontWeight.Normal, fontSize = 28.sp, lineHeight = 36.sp), SplashHeadline)
+        assertEquals(TextStyle(fontFamily = Verdana, fontWeight = FontWeight.Normal, fontSize = 28.sp, lineHeight = 36.sp), SplashHeadline)
         assertEquals(TextStyle(fontFamily = Verdana, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 18.sp, letterSpacing = 3.sp), SplashSectionLabel)
         assertEquals(TextStyle(fontFamily = Verdana, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 18.sp), SplashTagline)
         assertEquals(TextStyle(fontFamily = Verdana, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp), SplashBody)
+        assertEquals(SplashBody.copy(fontFamily = NavajoVerdana), SplashDescription)
         assertEquals(TextStyle(fontFamily = Verdana, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 24.sp), SplashButtonLabel)
     }
 
