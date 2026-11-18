@@ -21,7 +21,7 @@ val Verdana = FontFamily(
 )
 
 val SplashWordmark = TextStyle(
-    fontFamily = Verdana,
+    fontFamily = NavajoVerdana,
     fontWeight = FontWeight.Normal,
     fontSize = 72.sp,
     lineHeight = 80.sp
