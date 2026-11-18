@@ -28,7 +28,7 @@ val SplashWordmark = TextStyle(
 )
 
 val SplashHeadline = TextStyle(
-    fontFamily = NavajoVerdana,
+    fontFamily = Verdana,
     fontWeight = FontWeight.Normal,
     fontSize = 28.sp,
     lineHeight = 36.sp
@@ -55,6 +55,8 @@ val SplashBody = TextStyle(
     fontSize = 14.sp,
     lineHeight = 20.sp
 )
+
+val SplashDescription = SplashBody.copy(fontFamily = NavajoVerdana)
 
 val SplashButtonLabel = TextStyle(
     fontFamily = Verdana,
