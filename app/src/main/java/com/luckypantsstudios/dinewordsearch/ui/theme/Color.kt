@@ -35,7 +35,7 @@ val LightColors = ColorTheme(
     warmSurface = Color(0xFFE9D7C1),
     coolSurface = Color(0xFFDCEBE5),
     foreground = Color(0xFF272B29),
-    mutedForeground = Color(0xFF6D6B63),
+    mutedForeground = Color(0xFF625F58),
     accent = Color(0xFFA34630),
     divider = Color(0xFFDED6C8)
 )

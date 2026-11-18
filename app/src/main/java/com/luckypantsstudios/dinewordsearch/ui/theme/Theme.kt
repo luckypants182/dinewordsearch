@@ -1,6 +1,7 @@
 package com.luckypantsstudios.dinewordsearch.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -9,7 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = DarkColors.primary,
     onPrimary = DarkColors.onPrimary,
     secondary = DarkColors.accent,
@@ -24,7 +25,7 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = DarkColors.divider
 )
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = LightColors.primary,
     onPrimary = LightColors.onPrimary,
     secondary = LightColors.accent,
@@ -41,7 +42,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun DineWordSearchTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
