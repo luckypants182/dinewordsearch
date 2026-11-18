@@ -8,7 +8,16 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+
+internal val LocalSplashMotifAlpha = staticCompositionLocalOf { 0.15f }
+internal val LocalSplashMotifColor = staticCompositionLocalOf { Color.Black }
+
+internal fun splashMotifAlpha(darkTheme: Boolean) = if (darkTheme) 0.10f else 0.15f
+internal fun splashMotifColor(darkTheme: Boolean) = if (darkTheme) Color(0xFFD9D9D9) else Color.Black
 
 internal val DarkColorScheme = darkColorScheme(
     primary = DarkColors.primary,
@@ -58,9 +67,14 @@ fun DineWordSearchTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalSplashMotifAlpha provides splashMotifAlpha(darkTheme),
+        LocalSplashMotifColor provides splashMotifColor(darkTheme)
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }
