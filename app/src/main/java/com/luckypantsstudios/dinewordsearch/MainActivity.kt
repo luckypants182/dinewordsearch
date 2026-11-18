@@ -12,7 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.luckypantsstudios.dinewordsearch.ui.splash.SplashBrandHeader
+import com.luckypantsstudios.dinewordsearch.ui.splash.SplashContent
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 
 class MainActivity : ComponentActivity() {
@@ -32,7 +32,7 @@ private fun MainContent() {
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background
         ) { innerPadding ->
-            SplashBrandHeader(modifier = Modifier.padding(innerPadding))
+            SplashContent(modifier = Modifier.fillMaxSize().padding(innerPadding))
         }
     }
 }

@@ -22,11 +22,11 @@ import com.luckypantsstudios.dinewordsearch.ui.theme.SplashTagline
 import com.luckypantsstudios.dinewordsearch.ui.theme.SplashWordmark
 
 @Composable
-fun SplashBrandHeader(modifier: Modifier = Modifier) {
+fun SplashBrandHeader(modifier: Modifier = Modifier, centered: Boolean = false) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val horizontalPadding = if (maxWidth < 360.dp) 16.dp else 24.dp
         val itemSpacing = if (maxHeight < 560.dp) 2.dp else 6.dp
-        val topPadding = if (maxHeight < 560.dp) 16.dp else 32.dp
+        val topPadding = if (centered || maxHeight < 560.dp) 16.dp else 32.dp
 
         Column(
             modifier = Modifier
