@@ -75,6 +75,8 @@ class ThemeTest {
 
         fun assertScheme() {
             assertEquals(expected.primary, actual.primary)
+            assertEquals(expected.tertiary, actual.tertiary)
+            assertEquals(expected.onTertiary, actual.onTertiary)
             assertEquals(expected.background, actual.background)
             assertEquals(expected.surfaceVariant, actual.surfaceVariant)
             assertEquals(expected.onSurfaceVariant, actual.onSurfaceVariant)
