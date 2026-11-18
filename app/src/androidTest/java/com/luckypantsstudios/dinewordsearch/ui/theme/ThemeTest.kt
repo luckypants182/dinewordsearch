@@ -39,51 +39,6 @@ class ThemeTest {
                     SideEffect { background = currentBackground }
                 }
             }
-
-            @Test
-            fun explicitThemeAndDynamicColorSelectExpectedSchemes() {
-                var dark by mutableStateOf(false)
-                var dynamic by mutableStateOf(false)
-                lateinit var actual: ColorScheme
-                lateinit var expected: ColorScheme
-
-                composeRule.setContent {
-                    val context = LocalContext.current
-                    val expectedScheme = if (dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                    } else {
-                        if (dark) DarkColorScheme else LightColorScheme
-                    }
-                    DineWordSearchTheme(darkTheme = dark, dynamicColor = dynamic) {
-                        val currentScheme = MaterialTheme.colorScheme
-                        SideEffect {
-                            actual = currentScheme
-                            expected = expectedScheme
-                        }
-                    }
-                }
-
-                fun assertScheme() {
-                    assertEquals(expected.primary, actual.primary)
-                    assertEquals(expected.background, actual.background)
-                    assertEquals(expected.surfaceVariant, actual.surfaceVariant)
-                    assertEquals(expected.onSurfaceVariant, actual.onSurfaceVariant)
-                }
-
-                composeRule.runOnIdle {
-                    assertScheme()
-                    dark = true
-                }
-                composeRule.runOnIdle {
-                    assertScheme()
-                    dynamic = true
-                }
-                composeRule.runOnIdle {
-                    assertScheme()
-                    dark = false
-                }
-                composeRule.runOnIdle { assertScheme() }
-            }
         }
 
         composeRule.runOnIdle {
@@ -93,5 +48,50 @@ class ThemeTest {
         composeRule.runOnIdle {
             assertEquals(DarkColors.background, background)
         }
+    }
+
+    @Test
+    fun explicitThemeAndDynamicColorSelectExpectedSchemes() {
+        var dark by mutableStateOf(false)
+        var dynamic by mutableStateOf(false)
+        lateinit var actual: ColorScheme
+        lateinit var expected: ColorScheme
+
+        composeRule.setContent {
+            val context = LocalContext.current
+            val expectedScheme = if (dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            } else {
+                if (dark) DarkColorScheme else LightColorScheme
+            }
+            DineWordSearchTheme(darkTheme = dark, dynamicColor = dynamic) {
+                val currentScheme = MaterialTheme.colorScheme
+                SideEffect {
+                    actual = currentScheme
+                    expected = expectedScheme
+                }
+            }
+        }
+
+        fun assertScheme() {
+            assertEquals(expected.primary, actual.primary)
+            assertEquals(expected.background, actual.background)
+            assertEquals(expected.surfaceVariant, actual.surfaceVariant)
+            assertEquals(expected.onSurfaceVariant, actual.onSurfaceVariant)
+        }
+
+        composeRule.runOnIdle {
+            assertScheme()
+            dark = true
+        }
+        composeRule.runOnIdle {
+            assertScheme()
+            dynamic = true
+        }
+        composeRule.runOnIdle {
+            assertScheme()
+            dark = false
+        }
+        composeRule.runOnIdle { assertScheme() }
     }
 }
