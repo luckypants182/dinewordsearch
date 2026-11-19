@@ -5,4 +5,5 @@
     <string name="splash_brand_section_label">WORD SEARCH</string>
     <string name="splash_headline">Find words.\nConnect with culture.</string>
     <string name="splash_description">Explore the land and everyday life\nof the Din4, one word at a time.</string>
+    <string name="splash_get_started">Get started</string>
 </resources>

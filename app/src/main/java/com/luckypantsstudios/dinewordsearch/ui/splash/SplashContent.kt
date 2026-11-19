@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +39,10 @@ internal fun splashHeaderTop(
 }
 
 @Composable
-fun SplashContent(modifier: Modifier = Modifier) {
+fun SplashContent(
+    modifier: Modifier = Modifier,
+    onGetStartedClick: () -> Unit = {}
+) {
     val motifSize = painterResource(R.drawable.splash_motif).intrinsicSize
     BoxWithConstraints(modifier = modifier) {
         val viewportHeight = with(LocalDensity.current) { maxHeight.roundToPx() }
@@ -48,21 +52,30 @@ fun SplashContent(modifier: Modifier = Modifier) {
                 SplashMotif()
                 SplashBrandHeader(centered = true)
                 SplashMessage()
+                SplashGetStartedButton(
+                    onClick = onGetStartedClick,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                )
             }
         ) { measurables, constraints ->
             val width = constraints.maxWidth
             val header = measurables[1].measure(Constraints(maxWidth = width))
             val message = measurables[2].measure(Constraints(maxWidth = width))
+            val button = measurables[3].measure(Constraints(maxWidth = width))
             val motifWidth = min(
                 (width - 2 * SplashMotifHorizontalPadding.roundToPx()).coerceAtLeast(0),
                 SplashMotifMaxWidth.roundToPx()
             )
             val motifHeight = (motifWidth / (motifSize.width / motifSize.height)).roundToInt()
             val gap = 24.dp.roundToPx()
-            val bottomPadding = 24.dp.roundToPx()
+            val buttonGap = 24.dp.roundToPx()
+            val buttonBottomPadding = 24.dp.roundToPx()
             val height = max(
                 viewportHeight,
-                motifHeight + 2 * max(header.height, gap + message.height + bottomPadding)
+                motifHeight + 2 * max(
+                    header.height,
+                    gap + message.height + buttonGap + button.height + buttonBottomPadding
+                )
             )
             val motif = measurables[0].measure(Constraints.fixed(width, height))
             val headerTop = splashHeaderTop(
@@ -74,10 +87,12 @@ fun SplashContent(modifier: Modifier = Modifier) {
                 header.height
             )
             val messageTop = (height + motifHeight) / 2 + gap
+            val buttonTop = height - buttonBottomPadding - button.height
             layout(width, height) {
                 motif.placeRelative(0, 0)
                 header.placeRelative(0, headerTop)
                 message.placeRelative(0, messageTop)
+                button.placeRelative(0, buttonTop)
             }
         }
     }
