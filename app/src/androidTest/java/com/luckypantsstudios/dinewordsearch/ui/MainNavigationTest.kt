@@ -1,0 +1,58 @@
+package com.luckypantsstudios.dinewordsearch.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.luckypantsstudios.dinewordsearch.MainActivity
+import com.luckypantsstudios.dinewordsearch.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MainNavigationTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun splashSpacingRespectsSystemBarsAndCentersMessage() {
+        val resources = composeRule.activity.resources
+        val insets = ViewCompat.getRootWindowInsets(composeRule.activity.window.decorView)
+        requireNotNull(insets)
+        val safeArea = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        val windowHeight = composeRule.activity.window.decorView.height
+        val header = composeRule.onNodeWithText(resources.getString(R.string.splash_brand_tagline))
+            .fetchSemanticsNode().boundsInRoot
+        val motif = composeRule.onNodeWithTag("splash_motif").fetchSemanticsNode().boundsInRoot
+        val message = composeRule.onNodeWithTag("splash_message").fetchSemanticsNode().boundsInRoot
+        val button = composeRule.onNodeWithText(resources.getString(R.string.splash_get_started))
+            .fetchSemanticsNode().boundsInRoot
+        val minimumHeaderSpacing = with(composeRule.density) { 24.dp.toPx() }
+
+        assertTrue("Header is too close to the system bar", header.top >= safeArea.top + minimumHeaderSpacing - 1f)
+        assertEquals((motif.bottom + button.top) / 2f, message.center.y, 1f)
+        assertTrue("Button overlaps the system bar", button.bottom <= windowHeight - safeArea.bottom)
+    }
+
+    @Test
+    fun getStartedOpensMainMenuAndBackReturnsToSplash() {
+        val resources = composeRule.activity.resources
+
+        composeRule.onNodeWithText(resources.getString(R.string.splash_get_started)).performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.main_menu_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(resources.getString(R.string.main_menu_placeholder)).assertIsDisplayed()
+
+        composeRule.onNodeWithText(resources.getString(R.string.main_menu_back_to_splash)).performClick()
+        composeRule.onNodeWithText(resources.getString(R.string.splash_get_started)).assertIsDisplayed()
+    }
+}

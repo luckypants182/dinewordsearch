@@ -1,5 +1,6 @@
 package com.luckypantsstudios.dinewordsearch.ui.splash
 
+import com.luckypantsstudios.dinewordsearch.ui.components.splash.splashHeaderTop
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

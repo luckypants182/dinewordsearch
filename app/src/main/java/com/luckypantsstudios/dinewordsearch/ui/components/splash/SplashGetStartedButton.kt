@@ -1,4 +1,4 @@
-package com.luckypantsstudios.dinewordsearch.ui.splash
+package com.luckypantsstudios.dinewordsearch.ui.components.splash
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
@@ -19,10 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import com.luckypantsstudios.dinewordsearch.ui.theme.SplashButtonLabel
+import com.luckypantsstudios.dinewordsearch.ui.theme.SplashViewDimensions
+import com.luckypantsstudios.dinewordsearch.ui.theme.UISpacing
 
 @Composable
 fun SplashGetStartedButton(
@@ -32,9 +33,9 @@ fun SplashGetStartedButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(56.dp),
+        modifier = modifier.height(SplashViewDimensions.ButtonHeight),
         enabled = enabled,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(SplashViewDimensions.ButtonCornerRadius),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -52,7 +53,7 @@ fun SplashGetStartedButton(
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_right_alt),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp).align(Alignment.CenterEnd)
+                modifier = Modifier.size(SplashViewDimensions.ButtonIconSize).align(Alignment.CenterEnd)
             )
         }
     }
@@ -64,7 +65,7 @@ fun SplashGetStartedButton(
 private fun SplashGetStartedButtonPreview() {
     DineWordSearchTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            SplashGetStartedButton(onClick = {}, modifier = Modifier.fillMaxWidth().padding(24.dp))
+            SplashGetStartedButton(onClick = {}, modifier = Modifier.fillMaxWidth().padding(UISpacing.Large))
         }
     }
 }

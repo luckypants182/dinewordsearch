@@ -14,6 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import com.luckypantsstudios.dinewordsearch.ui.components.splash.SplashMotif
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

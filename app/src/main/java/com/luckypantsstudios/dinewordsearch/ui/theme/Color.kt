@@ -39,3 +39,6 @@ val LightColors = ColorTheme(
     accent = Color(0xFFA34630),
     divider = Color(0xFFDED6C8)
 )
+
+internal val DarkSplashMotifColor = Color(0xFFD9D9D9)
+internal val LightSplashMotifColor = Color.Black

@@ -1,4 +1,4 @@
-package com.luckypantsstudios.dinewordsearch.ui.splash
+package com.luckypantsstudios.dinewordsearch.ui.components.splash
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
@@ -23,18 +23,17 @@ import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import com.luckypantsstudios.dinewordsearch.ui.theme.LocalSplashMotifAlpha
 import com.luckypantsstudios.dinewordsearch.ui.theme.LocalSplashMotifColor
-
-internal val SplashMotifHorizontalPadding = 24.dp
-internal val SplashMotifMaxWidth = 600.dp
+import com.luckypantsstudios.dinewordsearch.ui.theme.SplashViewDimensions
+import com.luckypantsstudios.dinewordsearch.ui.theme.UISpacing
 
 @Composable
 fun SplashMotif(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(horizontal = SplashMotifHorizontalPadding)) {
+    Box(modifier.fillMaxSize().padding(horizontal = UISpacing.Large)) {
         Image(
             painter = painterResource(R.drawable.splash_motif),
             contentDescription = null,
             modifier = Modifier.align(Alignment.Center)
-                .widthIn(max = SplashMotifMaxWidth)
+                .widthIn(max = SplashViewDimensions.MotifMaxWidth)
                 .fillMaxWidth()
                 .fillMaxHeight(),
             contentScale = ContentScale.Fit,

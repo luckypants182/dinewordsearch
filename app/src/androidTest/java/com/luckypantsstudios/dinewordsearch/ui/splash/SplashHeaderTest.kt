@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luckypantsstudios.dinewordsearch.R
+import com.luckypantsstudios.dinewordsearch.ui.components.splash.SplashBrandHeader
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals

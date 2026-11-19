@@ -10,14 +10,16 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-internal val LocalSplashMotifAlpha = staticCompositionLocalOf { 0.15f }
-internal val LocalSplashMotifColor = staticCompositionLocalOf { Color.Black }
+private const val DarkSplashMotifAlpha = 0.10f
+private const val LightSplashMotifAlpha = 0.15f
 
-internal fun splashMotifAlpha(darkTheme: Boolean) = if (darkTheme) 0.10f else 0.15f
-internal fun splashMotifColor(darkTheme: Boolean) = if (darkTheme) Color(0xFFD9D9D9) else Color.Black
+internal val LocalSplashMotifAlpha = staticCompositionLocalOf { LightSplashMotifAlpha }
+internal val LocalSplashMotifColor = staticCompositionLocalOf { LightSplashMotifColor }
+
+internal fun splashMotifAlpha(darkTheme: Boolean) = if (darkTheme) DarkSplashMotifAlpha else LightSplashMotifAlpha
+internal fun splashMotifColor(darkTheme: Boolean) = if (darkTheme) DarkSplashMotifColor else LightSplashMotifColor
 
 internal val DarkColorScheme = darkColorScheme(
     primary = DarkColors.primary,

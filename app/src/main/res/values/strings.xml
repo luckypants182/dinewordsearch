@@ -6,4 +6,7 @@
     <string name="splash_headline">Find words.\nConnect with culture.</string>
     <string name="splash_description">Explore the land and everyday life\nof the Din4, one word at a time.</string>
     <string name="splash_get_started">Get started</string>
+    <string name="main_menu_title">Main menu</string>
+    <string name="main_menu_placeholder">Puzzle categories will appear here.</string>
+    <string name="main_menu_back_to_splash">Back to splash</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.luckypantsstudios.dinewordsearch.ui.splash
+package com.luckypantsstudios.dinewordsearch.ui.components.splash
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -14,18 +14,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import com.luckypantsstudios.dinewordsearch.ui.theme.SplashHeadline
 import com.luckypantsstudios.dinewordsearch.ui.theme.SplashDescription
+import com.luckypantsstudios.dinewordsearch.ui.theme.UISpacing
 
 @Composable
 internal fun SplashMessage(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = UISpacing.Large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(UISpacing.Medium)
     ) {
         Text(
             text = stringResource(R.string.splash_headline),
@@ -36,7 +36,7 @@ internal fun SplashMessage(modifier: Modifier = Modifier) {
         )
         Text(
             text = stringResource(R.string.splash_description),
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(UISpacing.Small),
             style = SplashDescription,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

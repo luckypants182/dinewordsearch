@@ -65,11 +65,21 @@ val SplashButtonLabel = TextStyle(
     lineHeight = 24.sp
 )
 
+private val DefaultTypography = Typography()
+
 val Typography = Typography(
     displayLarge = SplashWordmark,
+    displayMedium = DefaultTypography.displayMedium.copy(fontFamily = Verdana),
+    displaySmall = DefaultTypography.displaySmall.copy(fontFamily = Verdana),
     headlineLarge = SplashHeadline,
+    headlineMedium = DefaultTypography.headlineMedium.copy(fontFamily = Verdana),
+    headlineSmall = DefaultTypography.headlineSmall.copy(fontFamily = Verdana),
+    titleLarge = DefaultTypography.titleLarge.copy(fontFamily = Verdana),
+    titleMedium = DefaultTypography.titleMedium.copy(fontFamily = Verdana),
+    titleSmall = DefaultTypography.titleSmall.copy(fontFamily = Verdana),
     bodyLarge = SplashBody,
     bodyMedium = SplashBody,
+    bodySmall = DefaultTypography.bodySmall.copy(fontFamily = Verdana),
     labelSmall = SplashTagline,
     labelMedium = SplashSectionLabel,
     labelLarge = SplashButtonLabel
