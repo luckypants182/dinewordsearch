@@ -1,5 +1,8 @@
 package com.luckypantsstudios.dinewordsearch.ui
 
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +24,16 @@ import org.junit.runner.RunWith
 class MainNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun launcherActivityRequestsPortraitOrientation() {
+        val activityInfo = composeRule.activity.packageManager.getActivityInfo(
+            ComponentName(composeRule.activity, MainActivity::class.java),
+            PackageManager.GET_META_DATA
+        )
+
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activityInfo.screenOrientation)
+    }
 
     @Test
     fun splashSpacingRespectsSystemBarsAndCentersMessage() {
