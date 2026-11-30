@@ -1,6 +1,6 @@
 ---
 name: start-notion-task
-description: Look up a Dine Word Search task in Notion, summarize it, and create its named Git branch from develop. Use when the user asks to start or pull down a task by name or task ID.
+description: Look up a Dine Word Search task in Notion, summarize it, and create and push its named Git branch from develop. Use when the user asks to start or pull down a task by name or task ID.
 ---
 
 # Start a Notion task
@@ -28,6 +28,8 @@ Use the Dine Word Search Kanban Board data source:
    it does, ask the user how to proceed; do not overwrite or reset it. If the
    fetch or remote check fails, report the error and stop.
 6. Create and switch to the new local branch at the freshly fetched
-   `origin/develop` commit. Do not push it unless requested. Verify the current
-   branch and its starting commit, and report the branch name alongside the
-   task summary.
+   `origin/develop` commit. Verify the current branch and its starting commit.
+7. Push the new branch to `origin` and set its upstream with
+   `git push --set-upstream origin <branch>`. If the push fails, report the
+   error and stop; do not delete or reset the local branch. Confirm the
+   upstream is set and report the branch name alongside the task summary.
