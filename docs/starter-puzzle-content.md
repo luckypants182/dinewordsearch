@@ -13,6 +13,13 @@ provisional content metadata, not a guarantee of generated playable puzzles.
 Nature has two puzzles to support next-unplayed selection. The Home Screen and
 puzzle generator are not implemented yet.
 
+`DailyDiscoveryRepository` selects from a `PuzzleCatalog` using the local
+calendar date. Consumers should provide `SharedPreferencesDailyDiscoveryDataSource.from(context)`
+so the selected puzzle ID remains fixed for that date across app restarts and
+catalog updates. If that puzzle is removed, an available fallback is saved;
+an empty catalog returns no selection. When a previous day's selection is
+available, a new day's selection avoids repeating it if possible.
+
 `gridForm` removes spaces for placement while retaining the original written
 form and all other characters. Validation counts code points in that grid form;
 it checks individual word lengths and references, not whether all words can

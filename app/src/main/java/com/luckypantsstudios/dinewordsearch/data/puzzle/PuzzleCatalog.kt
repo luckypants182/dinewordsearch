@@ -1,5 +1,7 @@
 package com.luckypantsstudios.dinewordsearch.data.puzzle
 
+import java.time.LocalDate
+
 class PuzzleCatalog(puzzles: List<Puzzle> = emptyList()) {
     private val puzzles = puzzles.sortedWith(
         compareBy<Puzzle> { it.order }.thenBy { it.id },
@@ -17,4 +19,12 @@ class PuzzleCatalog(puzzles: List<Puzzle> = emptyList()) {
         puzzles.filter { it.categoryId == categoryId }
 
     fun get(id: String): Puzzle? = puzzles.find { it.id == id }
+
+    fun puzzleForDate(localDate: LocalDate): Puzzle? {
+        if (puzzles.isEmpty()) return null
+
+        val remainder = localDate.toEpochDay() % puzzles.size
+        val index = if (remainder < 0) remainder + puzzles.size else remainder
+        return puzzles[index.toInt()]
+    }
 }

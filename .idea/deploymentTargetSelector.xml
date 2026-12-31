@@ -13,18 +13,18 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="All Tests">
+      <SelectionState runConfigName="SharedPreferencesPuzzleProgressDataSourceTest">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-30T23:44:25.613042600Z">
+        <DropdownSelection timestamp="2026-11-20T00:01:28.907560400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\TheWhiteKnight\.android\avd\Small_Phone.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\TheWhiteKnight\.android\avd\Samsung_Galaxy_S24_Plus.avd" />
             </handle>
           </Target>
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="SharedPreferencesPuzzleProgressDataSourceTest">
+      <SelectionState runConfigName="SharedPreferencesDailyDiscoveryDataSourceTest">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-11-20T00:01:28.907560400Z">
           <Target type="DEFAULT_BOOT">

@@ -1,9 +1,11 @@
 package com.luckypantsstudios.dinewordsearch.data.puzzle
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.time.LocalDate
 
 class PuzzleCatalogTest {
     private val puzzleA = Puzzle(
@@ -79,5 +81,41 @@ class PuzzleCatalogTest {
                 order = 1,
             )
         }
+    }
+
+    @Test
+    fun repeatedRequestsOnOneLocalDateReturnTheSamePuzzle() {
+        val catalog = PuzzleCatalog(listOf(puzzleA, puzzleB, puzzleC))
+        val date = LocalDate.parse("2026-12-31")
+
+        val first = catalog.puzzleForDate(date)
+        val repeated = catalog.puzzleForDate(date)
+
+        assertEquals(first, repeated)
+    }
+
+    @Test
+    fun advancingTheDateChangesTheSelectionWhenMultiplePuzzlesExist() {
+        val catalog = PuzzleCatalog(listOf(puzzleA, puzzleB, puzzleC))
+        val firstDate = LocalDate.parse("2026-12-31")
+        val nextDate = firstDate.plusDays(1)
+
+        assertNotEquals(
+            catalog.puzzleForDate(firstDate)?.id,
+            catalog.puzzleForDate(nextDate)?.id,
+        )
+    }
+
+    @Test
+    fun emptyCatalogHasNoDailyPuzzle() {
+        assertNull(PuzzleCatalog().puzzleForDate(LocalDate.parse("2026-12-31")))
+    }
+
+    @Test
+    fun onePuzzleCatalogReturnsThatPuzzleEveryDate() {
+        val catalog = PuzzleCatalog(listOf(puzzleA))
+
+        assertEquals(puzzleA, catalog.puzzleForDate(LocalDate.parse("2026-12-31")))
+        assertEquals(puzzleA, catalog.puzzleForDate(LocalDate.parse("2027-01-01")))
     }
 }
