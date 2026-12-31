@@ -3,34 +3,30 @@ package com.luckypantsstudios.dinewordsearch.data.puzzle
 import com.luckypantsstudios.dinewordsearch.data.category.PuzzleCategoryRepository
 import com.luckypantsstudios.dinewordsearch.data.vocabulary.WordEntry
 
-object StarterPuzzleContent {
-    private data class PuzzleSeed(
-        val puzzle: Puzzle,
-        val words: List<WordEntry>,
-    )
-
+class PuzzleRepository {
     private fun puzzle(
         id: String,
         categoryId: String,
         title: String,
         order: Int = 1,
         vararg words: Pair<String, String>,
-    ) = PuzzleSeed(
-        puzzle = Puzzle(
-            id = id,
-            categoryId = categoryId,
-            title = title,
-            difficulty = PuzzleDifficulty.EASY,
-            gridWidth = 15,
-            gridHeight = 15,
-            order = order,
-        ),
+    ) = Puzzle(
+        id = id,
+        categoryId = categoryId,
+        title = title,
+        difficulty = PuzzleDifficulty.EASY,
+        gridWidth = 15,
+        gridHeight = 15,
+        order = order,
         words = words.map { (wordId, writtenForm) -> WordEntry(wordId, writtenForm) },
     )
 
-    private val seeds = listOf(
+    private val puzzles = listOf(
         puzzle(
-            "land_place_1", "land_place", "Land & Place", words = arrayOf(
+            id = "land_place",
+            categoryId = "land_place",
+            title = "Land & Place",
+            words = arrayOf(
                 "cave" to "a’11n",
                 "canyon_de_chelly" to "ts4yi’",
                 "blanca_peak" to "sisnaajini",
@@ -41,7 +37,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "everyday_life_1", "everyday_life", "Everyday Life", words = arrayOf(
+            id = "everyday_life",
+            categoryId = "everyday_life",
+            title = "Everyday Life",
+            words = arrayOf(
                 "home" to "hooghan",
                 "soap" to "t1l1wosh",
                 "my_mother" to "shim1",
@@ -53,7 +52,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "nature_animals", "nature", "Animals", words = arrayOf(
+            id = "nature_animals",
+            categoryId = "nature",
+            title = "Animals",
+            words = arrayOf(
                 "antelope" to "j1d7",
                 "buffalo" to "ay1n7",
                 "deer" to "b88hk2’",
@@ -65,7 +67,11 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "nature_plants_weather", "nature", "Plants & Weather", order = 2, words = arrayOf(
+            id = "nature_plants_weather",
+            categoryId = "nature",
+            title = "Plants & Weather",
+            order = 2,
+            words = arrayOf(
                 "flowers" to "b7l1tah7",
                 "cold" to "hak’az",
                 "cloudy" to "k’os",
@@ -73,7 +79,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "colors_shapes_1", "colors_shapes", "Colors & Shapes", words = arrayOf(
+            id = "colors_shapes",
+            categoryId = "colors_shapes",
+            title = "Colors & Shapes",
+            words = arrayOf(
                 "red" to "[ich77",
                 "black" to "[izhin",
                 "yellow" to "[itso",
@@ -89,7 +98,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "food_agriculture_1", "food_agriculture", "Food & Agriculture", words = arrayOf(
+            id = "food_agriculture",
+            categoryId = "food_agriculture",
+            title = "Food & Agriculture",
+            words = arrayOf(
                 "apple" to "bilas1ana",
                 "bread" to "b11h",
                 "cabbage" to "ch’il [igaa7",
@@ -99,7 +111,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "community_1", "community", "Community", words = arrayOf(
+            id = "community",
+            categoryId = "community",
+            title = "Community",
+            words = arrayOf(
                 "land" to "k4yah",
                 "sweat_lodge" to "t1ch44h",
                 "fireside" to "honib33h",
@@ -109,7 +124,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "time_seasons_1", "time_seasons", "Time & Seasons", words = arrayOf(
+            id = "time_seasons",
+            categoryId = "time_seasons",
+            title = "Time & Seasons",
+            words = arrayOf(
                 "december" to "n7[ch’itsoh",
                 "march" to "w00zhch’99d",
                 "april" to "t’33ch’il",
@@ -121,7 +139,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "numbers_counting_1", "numbers_counting", "Numbers & Counting", words = arrayOf(
+            id = "numbers_counting",
+            categoryId = "numbers_counting",
+            title = "Numbers & Counting",
+            words = arrayOf(
                 "one" to "t’11[1’7",
                 "two" to "naaki",
                 "three" to "t11’",
@@ -135,7 +156,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "movement_travel_1", "movement_travel", "Movement & Travel", words = arrayOf(
+            id = "movement_travel",
+            categoryId = "movement_travel",
+            title = "Movement & Travel",
+            words = arrayOf(
                 "bicycle" to "dzi’iz7",
                 "car" to "chid7",
                 "wagon" to "tsinaab22s",
@@ -146,7 +170,10 @@ object StarterPuzzleContent {
             ),
         ),
         puzzle(
-            "arts_crafts_1", "arts_crafts", "Arts & Crafts", words = arrayOf(
+            id = "arts_crafts",
+            categoryId = "arts_crafts",
+            title = "Arts & Crafts",
+            words = arrayOf(
                 "bracelet" to "l1ts7n7",
                 "belt" to "sis",
                 "wool" to "aghaa’",
@@ -160,24 +187,22 @@ object StarterPuzzleContent {
     )
 
     val categories = PuzzleCategoryRepository().list()
-    val wordEntries = seeds.flatMap { it.words }
-    val puzzleWords = seeds.flatMap { seed ->
-        seed.words.map { word -> PuzzleWord(seed.puzzle.id, word.id) }
-    }
-    val catalog: PuzzleCatalog
+    val catalog = PuzzleCatalog(puzzles)
 
-    fun wordCount(puzzleId: String): Int = puzzleWords.count { it.puzzleId == puzzleId }
+    fun list(): List<Puzzle> = catalog.list()
+
+    fun listByCategory(categoryId: String): List<Puzzle> = catalog.listByCategory(categoryId)
+
+    fun get(id: String): Puzzle? = catalog.get(id)
 
     init {
-        val puzzles = seeds.map { it.puzzle }
         val issues = PuzzleContentValidator { word ->
             val gridForm = gridForm(word)
             gridForm.codePointCount(0, gridForm.length)
-        }.validate(categories, puzzles, wordEntries, puzzleWords)
+        }.validate(categories, puzzles)
         require(issues.isEmpty()) {
             "Invalid starter puzzle content: ${issues.joinToString { it.message }}"
         }
-        catalog = PuzzleCatalog(puzzles)
     }
 
     fun gridForm(word: WordEntry): String = word.writtenForm.replace(" ", "")

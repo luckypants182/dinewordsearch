@@ -8,9 +8,8 @@ enum class PuzzleContentIssueCode {
     DUPLICATE_CATEGORY_ID,
     DUPLICATE_PUZZLE_ID,
     DUPLICATE_WORD_ENTRY_ID,
+    EMPTY_PUZZLE_WORD_LIST,
     UNKNOWN_PUZZLE_CATEGORY,
-    UNKNOWN_PUZZLE_REFERENCE,
-    UNKNOWN_WORD_ENTRY_REFERENCE,
     WORD_TOO_LONG,
 }
 
@@ -27,13 +26,9 @@ class PuzzleContentValidator(
     fun validate(
         categories: List<PuzzleCategory>,
         puzzles: List<Puzzle>,
-        wordEntries: List<WordEntry>,
-        puzzleWords: List<PuzzleWord>,
     ): List<PuzzleContentIssue> {
         val issues = mutableListOf<PuzzleContentIssue>()
         val categoryIds = categories.map { it.id }.toSet()
-        val puzzleIds = puzzles.map { it.id }.toSet()
-        val wordEntryIds = wordEntries.map { it.id }.toSet()
 
         categories.filter { it.id.isBlank() }.forEach {
             issues += PuzzleContentIssue(
@@ -53,12 +48,6 @@ class PuzzleContentValidator(
             entityName = "Puzzle",
             issues = issues,
         )
-        addDuplicateIdIssues(
-            ids = wordEntries.map { it.id },
-            code = PuzzleContentIssueCode.DUPLICATE_WORD_ENTRY_ID,
-            entityName = "Word entry",
-            issues = issues,
-        )
 
         puzzles.forEach { puzzle ->
             if (puzzle.categoryId !in categoryIds) {
@@ -67,35 +56,27 @@ class PuzzleContentValidator(
                     message = "Puzzle '${puzzle.id}' references unknown category '${puzzle.categoryId}'.",
                 )
             }
-        }
-
-        puzzleWords.forEach { puzzleWord ->
-            if (puzzleWord.puzzleId !in puzzleIds) {
+            if (puzzle.words.isEmpty()) {
                 issues += PuzzleContentIssue(
-                    code = PuzzleContentIssueCode.UNKNOWN_PUZZLE_REFERENCE,
-                    message = "Puzzle word references unknown puzzle '${puzzleWord.puzzleId}'.",
+                    code = PuzzleContentIssueCode.EMPTY_PUZZLE_WORD_LIST,
+                    message = "Puzzle '${puzzle.id}' must contain at least one word entry.",
                 )
             }
-            if (puzzleWord.wordEntryId !in wordEntryIds) {
-                issues += PuzzleContentIssue(
-                    code = PuzzleContentIssueCode.UNKNOWN_WORD_ENTRY_REFERENCE,
-                    message = "Puzzle '${puzzleWord.puzzleId}' references unknown word entry '${puzzleWord.wordEntryId}'.",
-                )
-            }
-        }
-
-        val wordsById = wordEntries.associateBy { it.id }
-        val puzzlesById = puzzles.associateBy { it.id }
-        puzzleWords.forEach { puzzleWord ->
-            val puzzle = puzzlesById[puzzleWord.puzzleId] ?: return@forEach
-            val word = wordsById[puzzleWord.wordEntryId] ?: return@forEach
-            val requiredCells = wordCellCount(word)
-            val availableCells = maxOf(puzzle.gridWidth, puzzle.gridHeight)
-            if (requiredCells > availableCells) {
-                issues += PuzzleContentIssue(
-                    code = PuzzleContentIssueCode.WORD_TOO_LONG,
-                    message = "Word entry '${word.id}' requires $requiredCells cells, but puzzle '${puzzle.id}' can fit at most $availableCells in a straight line.",
-                )
+            addDuplicateIdIssues(
+                ids = puzzle.words.map { it.id },
+                code = PuzzleContentIssueCode.DUPLICATE_WORD_ENTRY_ID,
+                entityName = "Word entry in puzzle '${puzzle.id}'",
+                issues = issues,
+            )
+            puzzle.words.forEach { word ->
+                val requiredCells = wordCellCount(word)
+                val availableCells = maxOf(puzzle.gridWidth, puzzle.gridHeight)
+                if (requiredCells > availableCells) {
+                    issues += PuzzleContentIssue(
+                        code = PuzzleContentIssueCode.WORD_TOO_LONG,
+                        message = "Word entry '${word.id}' requires $requiredCells cells, but puzzle '${puzzle.id}' can fit at most $availableCells in a straight line.",
+                    )
+                }
             }
         }
 

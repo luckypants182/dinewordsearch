@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleDifficulty
 import com.luckypantsstudios.dinewordsearch.data.puzzle.Puzzle
+import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleRepository
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import com.luckypantsstudios.dinewordsearch.ui.theme.UISpacing
 
@@ -44,7 +45,6 @@ fun MainMenuView(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     dailyPuzzle: Puzzle? = null,
-    dailyPuzzleWordCount: Int = 0,
     onPlayDailyPuzzle: (Puzzle) -> Unit = {},
     dailyPuzzleLoadFailed: Boolean = false,
     onRetryDailyPuzzle: () -> Unit = {},
@@ -80,7 +80,6 @@ fun MainMenuView(
             } else if (dailyPuzzle != null) {
                 DailyDiscoveryCard(
                     puzzle = dailyPuzzle,
-                    wordCount = dailyPuzzleWordCount,
                     onPlayClick = { onPlayDailyPuzzle(dailyPuzzle) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -107,7 +106,6 @@ fun MainMenuView(
 @Composable
 fun DailyDiscoveryCard(
     puzzle: Puzzle,
-    wordCount: Int,
     onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -149,7 +147,7 @@ fun DailyDiscoveryCard(
                 horizontalArrangement = Arrangement.spacedBy(UISpacing.Medium),
             ) {
                 Text(
-                    text = "$wordCount words",
+                    text = "${puzzle.words.size} words",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.75f),
                 )
@@ -219,6 +217,10 @@ private fun MainMenuViewPreview() {
 )
 @Composable
 private fun DailyDiscoveryCardPreview() {
+    val words = PuzzleRepository().list()
+        .first { it.id == "nature_animals" }
+        .words
+    
     DineWordSearchTheme {
         Surface(
             modifier = Modifier.padding(UISpacing.Large),
@@ -233,8 +235,8 @@ private fun DailyDiscoveryCardPreview() {
                     gridWidth = 15,
                     gridHeight = 15,
                     order = 3,
+                    words = words,
                 ),
-                wordCount = 8,
                 onPlayClick = {},
                 modifier = Modifier.fillMaxWidth(),
             )

@@ -5,11 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class StarterPuzzleContentTest {
-    private val content = StarterPuzzleContent
+class PuzzleRepositoryTest {
+    private val content = PuzzleRepository()
 
     @Test
-    fun starterContentMatchesSuppliedVocabularyByCategory() {
+    fun starterPuzzleWordsKeepTheirOrderAndEncodings() {
         val expected = mapOf(
             "land_place" to listOf(
                 "a’11n", "ts4yi’", "sisnaajini", "tsoodzi[", "ts4", "dzi[", "bikooh",
@@ -18,9 +18,12 @@ class StarterPuzzleContentTest {
                 "hooghan", "t1l1wosh", "shim1", "shizh4’4", "shicheii", "shin1l7",
                 "shinaa7", "shiad7",
             ),
-            "nature" to listOf(
-                "j1d7", "ay1n7", "b88hk2’", "b7l1tah7", "chaa’", "kaal0gii",
-                "beegashii", "hak’az", "k’os", "m0s7", "t1d7d77n", "[44ch22’9",
+            "nature_animals" to listOf(
+                "j1d7", "ay1n7", "b88hk2’", "chaa’", "kaal0gii", "beegashii", "m0s7",
+                "[44ch22’9",
+            ),
+            "nature_plants_weather" to listOf(
+                "b7l1tah7", "hak’az", "k’os", "t1d7d77n",
             ),
             "colors_shapes" to listOf(
                 "[ich77", "[izhin", "[itso", "[itsxo", "[igai", "[ib1", "deb4[ch7’7",
@@ -48,37 +51,33 @@ class StarterPuzzleContentTest {
                 "lik11h", "at[’0hi",
             ),
         )
-        val wordsById = content.wordEntries.associateBy { it.id }
-        val actual = content.catalog.list().groupBy { it.categoryId }.mapValues { (_, puzzles) ->
-            val puzzleIds = puzzles.map { it.id }.toSet()
-            content.puzzleWords.filter { it.puzzleId in puzzleIds }
-                .map { wordsById.getValue(it.wordEntryId).writtenForm }
-                .sorted()
+        val actual = content.list().associate { puzzle ->
+            puzzle.id to puzzle.words.map { it.writtenForm }
         }
 
-        assertEquals(84, content.wordEntries.size)
-        assertEquals(expected.mapValues { it.value.sorted() }, actual)
+        assertEquals(84, content.list().sumOf { it.words.size })
+        assertEquals(expected, actual)
     }
 
     @Test
     fun datasetPassesValidationAndProvidesNonemptyPuzzlesForEveryCategory() {
-        val puzzles = content.catalog.list()
+        val puzzles = content.list()
         val issues = PuzzleContentValidator { word ->
             val gridForm = content.gridForm(word)
             gridForm.codePointCount(0, gridForm.length)
-        }.validate(content.categories, puzzles, content.wordEntries, content.puzzleWords)
+        }.validate(content.categories, puzzles)
 
         assertTrue(issues.toString(), issues.isEmpty())
         assertEquals(10, content.categories.size)
         assertTrue(content.categories.all { it.displayName.isNotBlank() && it.description.isNotBlank() })
         assertEquals(content.categories.map { it.id }.toSet(), puzzles.map { it.categoryId }.toSet())
-        assertTrue(puzzles.all { puzzle -> content.puzzleWords.any { it.puzzleId == puzzle.id } })
+        assertTrue(puzzles.all { it.words.isNotEmpty() })
         assertTrue(puzzles.all { it.title.isNotBlank() })
     }
 
     @Test
     fun natureHasTwoPuzzlesInStableCatalogOrder() {
-        val puzzles = content.catalog.listByCategory("nature")
+        val puzzles = content.listByCategory("nature")
 
         assertEquals(listOf("nature_animals", "nature_plants_weather"), puzzles.map { it.id })
     }

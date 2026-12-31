@@ -1,5 +1,7 @@
 package com.luckypantsstudios.dinewordsearch.data.puzzle
 
+import com.luckypantsstudios.dinewordsearch.data.vocabulary.WordEntry
+
 enum class PuzzleDifficulty {
     EASY,
     MEDIUM,
@@ -14,6 +16,7 @@ data class Puzzle(
     val gridWidth: Int,
     val gridHeight: Int,
     val order: Int,
+    val words: List<WordEntry> = emptyList(),
 ) {
     init {
         require(id.isNotBlank()) { "Puzzle ID must not be blank" }

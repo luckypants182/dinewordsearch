@@ -13,6 +13,7 @@ class PuzzleContentValidatorTest {
         description = "Plants and animals",
         order = 1,
     )
+    private val word = WordEntry(id = "word_1", writtenForm = "Diné")
     private val puzzle = Puzzle(
         id = "nature_1",
         categoryId = category.id,
@@ -21,16 +22,14 @@ class PuzzleContentValidatorTest {
         gridWidth = 5,
         gridHeight = 4,
         order = 1,
+        words = listOf(word),
     )
-    private val word = WordEntry(id = "word_1", writtenForm = "Diné")
 
     @Test
     fun validPuzzleContentPassesValidation() {
         val issues = PuzzleContentValidator().validate(
             categories = listOf(category),
             puzzles = listOf(puzzle),
-            wordEntries = listOf(word),
-            puzzleWords = listOf(PuzzleWord(puzzle.id, word.id)),
         )
 
         assertTrue(issues.isEmpty())
@@ -40,9 +39,10 @@ class PuzzleContentValidatorTest {
     fun reportsDuplicateIdsAndInvalidReferences() {
         val issues = PuzzleContentValidator().validate(
             categories = listOf(category, category),
-            puzzles = listOf(puzzle, puzzle.copy(id = puzzle.id, categoryId = "missing")),
-            wordEntries = listOf(word, word),
-            puzzleWords = listOf(PuzzleWord("missing_puzzle", "missing_word")),
+            puzzles = listOf(
+                puzzle.copy(words = listOf(word, word)),
+                puzzle.copy(id = puzzle.id, categoryId = "missing"),
+            ),
         )
 
         assertEquals(
@@ -51,8 +51,6 @@ class PuzzleContentValidatorTest {
                 PuzzleContentIssueCode.DUPLICATE_PUZZLE_ID,
                 PuzzleContentIssueCode.DUPLICATE_WORD_ENTRY_ID,
                 PuzzleContentIssueCode.UNKNOWN_PUZZLE_CATEGORY,
-                PuzzleContentIssueCode.UNKNOWN_PUZZLE_REFERENCE,
-                PuzzleContentIssueCode.UNKNOWN_WORD_ENTRY_REFERENCE,
             ),
             issues.map { it.code }.toSet(),
         )
@@ -64,8 +62,6 @@ class PuzzleContentValidatorTest {
         val issues = PuzzleContentValidator().validate(
             categories = listOf(category.copy(id = "")),
             puzzles = emptyList(),
-            wordEntries = emptyList(),
-            puzzleWords = emptyList(),
         )
 
         assertEquals(PuzzleContentIssueCode.BLANK_CATEGORY_ID, issues.single().code)
@@ -73,13 +69,35 @@ class PuzzleContentValidatorTest {
     }
 
     @Test
+    fun allowsTheSameWordEntryIdInDifferentPuzzles() {
+        val issues = PuzzleContentValidator().validate(
+            categories = listOf(category),
+            puzzles = listOf(
+                puzzle,
+                puzzle.copy(id = "nature_2", title = "Nature 2"),
+            ),
+        )
+
+        assertTrue(issues.isEmpty())
+    }
+
+    @Test
+    fun reportsPuzzlesWithoutWords() {
+        val issues = PuzzleContentValidator().validate(
+            categories = listOf(category),
+            puzzles = listOf(puzzle.copy(words = emptyList())),
+        )
+
+        assertEquals(PuzzleContentIssueCode.EMPTY_PUZZLE_WORD_LIST, issues.single().code)
+        assertTrue(issues.single().message.contains(puzzle.id))
+    }
+
+    @Test
     fun rejectsWordsThatExceedTheLongestGridDimension() {
         val oversizedWord = WordEntry(id = "long_word", writtenForm = "abcdef")
         val issues = PuzzleContentValidator().validate(
             categories = listOf(category),
-            puzzles = listOf(puzzle),
-            wordEntries = listOf(oversizedWord),
-            puzzleWords = listOf(PuzzleWord(puzzle.id, oversizedWord.id)),
+            puzzles = listOf(puzzle.copy(words = listOf(oversizedWord))),
         )
 
         assertEquals(PuzzleContentIssueCode.WORD_TOO_LONG, issues.single().code)
@@ -92,9 +110,7 @@ class PuzzleContentValidatorTest {
         val supplementaryCharacterWord = WordEntry(id = "glyph", writtenForm = "😀😀😀😀😀")
         val defaultIssues = PuzzleContentValidator().validate(
             categories = listOf(category),
-            puzzles = listOf(puzzle),
-            wordEntries = listOf(supplementaryCharacterWord),
-            puzzleWords = listOf(PuzzleWord(puzzle.id, supplementaryCharacterWord.id)),
+            puzzles = listOf(puzzle.copy(words = listOf(supplementaryCharacterWord))),
         )
 
         assertTrue(defaultIssues.isEmpty())
@@ -102,8 +118,6 @@ class PuzzleContentValidatorTest {
         val segmentedIssues = PuzzleContentValidator(wordCellCount = { 6 }).validate(
             categories = listOf(category),
             puzzles = listOf(puzzle),
-            wordEntries = listOf(word),
-            puzzleWords = listOf(PuzzleWord(puzzle.id, word.id)),
         )
 
         assertEquals(PuzzleContentIssueCode.WORD_TOO_LONG, segmentedIssues.single().code)
