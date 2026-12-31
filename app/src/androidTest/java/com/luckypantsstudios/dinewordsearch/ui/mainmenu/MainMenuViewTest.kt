@@ -9,11 +9,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luckypantsstudios.dinewordsearch.R
+import com.luckypantsstudios.dinewordsearch.data.puzzle.Puzzle
+import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleDifficulty
 import com.luckypantsstudios.dinewordsearch.ui.components.mainmenu.MainMenuView
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import org.junit.Assert.assertEquals
@@ -23,6 +26,15 @@ import org.junit.Test
 class MainMenuViewTest {
     @get:Rule
     val composeRule = createComposeRule()
+    private val dailyPuzzle = Puzzle(
+        id = "daily_test",
+        categoryId = "nature",
+        title = "Animals",
+        difficulty = PuzzleDifficulty.EASY,
+        gridWidth = 15,
+        gridHeight = 15,
+        order = 1,
+    )
 
     @Test
     fun contentRemainsReachableAtLargeFontScaleOnCompactViewport() {
@@ -32,14 +44,15 @@ class MainMenuViewTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
                 DineWordSearchTheme {
                     Box(Modifier.size(360.dp, 320.dp)) {
-                        MainMenuView(onBackClick = {})
+                        MainMenuView(onBackClick = {}, dailyPuzzle = dailyPuzzle)
                     }
                 }
             }
         }
 
         composeRule.onNodeWithText(resources.getString(R.string.main_menu_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(resources.getString(R.string.main_menu_back_to_splash))
+        composeRule.onNodeWithTag("daily_discovery_card").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(resources.getString(R.string.daily_discovery_play_action))
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -50,7 +63,7 @@ class MainMenuViewTest {
             CompositionLocalProvider(LocalDensity provides Density(0.5f, 1f)) {
                 DineWordSearchTheme {
                     Box(Modifier.size(800.dp, 1100.dp)) {
-                        MainMenuView(onBackClick = {})
+                        MainMenuView(onBackClick = {}, dailyPuzzle = dailyPuzzle)
                     }
                 }
             }
@@ -60,5 +73,24 @@ class MainMenuViewTest {
             .fetchSemanticsNode().boundsInRoot
         assertEquals(300f, viewport.width, 1f)
         assertEquals(200f, viewport.center.x, 1f)
+    }
+
+    @Test
+    fun playActionInvokesCallbackForDailyPuzzle() {
+        var playedPuzzle: Puzzle? = null
+        composeRule.setContent {
+            DineWordSearchTheme {
+                MainMenuView(
+                    onBackClick = {},
+                    dailyPuzzle = dailyPuzzle,
+                    dailyPuzzleWordCount = 8,
+                    onPlayDailyPuzzle = { playedPuzzle = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("8 words").assertExists()
+        composeRule.onNodeWithTag("daily_discovery_play_action").performScrollTo().performClick()
+        assertEquals(dailyPuzzle, playedPuzzle)
     }
 }

@@ -9,4 +9,7 @@
     <string name="main_menu_title">Main menu</string>
     <string name="main_menu_placeholder">Puzzle categories will appear here.</string>
     <string name="main_menu_back_to_splash">Back to splash</string>
+    <string name="daily_discovery_label">The Daily discovery</string>
+    <string name="daily_discovery_play_action">Play today\'s puzzle</string>
+    <string name="puzzle_launch_back">Back</string>
 </resources>
