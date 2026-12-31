@@ -9,6 +9,7 @@ import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class SharedPreferencesPuzzleProgressDataSourceTest {
@@ -29,9 +30,10 @@ class SharedPreferencesPuzzleProgressDataSourceTest {
                 order = 1,
             )
             val catalog = PuzzleCatalog(listOf(puzzle))
+            val dataSource = SharedPreferencesPuzzleProgressDataSource(preferences)
             val repository = PuzzleProgressRepository(
                 catalog,
-                SharedPreferencesPuzzleProgressDataSource(preferences),
+                dataSource,
             )
             repository.markPuzzleCompleted(puzzle.id)
 
@@ -41,6 +43,7 @@ class SharedPreferencesPuzzleProgressDataSourceTest {
             )
 
             assertEquals(setOf(puzzle.id), recreatedRepository.completedPuzzleIds())
+            assertEquals(setOf(LocalDate.now()), dataSource.completedDates())
         } finally {
             check(preferences.edit().clear().commit()) { "Failed to clear test preferences" }
         }

@@ -9,6 +9,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class PuzzleProgressRepositoryTest {
     private val firstPuzzle = puzzle("nature_animals", "nature", 1)
@@ -64,6 +68,87 @@ class PuzzleProgressRepositoryTest {
         assertTrue(repository.completedPuzzleIds().isEmpty())
     }
 
+    @Test
+    fun consecutiveCalendarDatesProduceStreak() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-01"))
+        dataSource.markPuzzleCompleted(secondPuzzle.id, LocalDate.parse("2026-01-02"))
+
+        assertEquals(2, repository.currentPuzzleStreak(LocalDate.parse("2026-01-02")))
+        assertEquals(LocalDate.parse("2026-01-02"), repository.lastPuzzleCompletionDate(LocalDate.parse("2026-01-02")))
+    }
+
+    @Test
+    fun missedCalendarDateDropsCurrentStreakToZero() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-01"))
+
+        assertEquals(0, repository.currentPuzzleStreak(LocalDate.parse("2026-01-03")))
+    }
+
+    @Test
+    fun multipleCompletionsOnOneDateCountAsOneStreakDay() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-02"))
+        dataSource.markPuzzleCompleted(secondPuzzle.id, LocalDate.parse("2026-01-02"))
+        dataSource.markPuzzleCompleted(otherCategoryPuzzle.id, LocalDate.parse("2026-01-03"))
+
+        assertEquals(2, repository.currentPuzzleStreak(LocalDate.parse("2026-01-03")))
+    }
+
+    @Test
+    fun futureCompletionDatesAreIgnored() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-05"))
+        dataSource.markPuzzleCompleted(secondPuzzle.id, LocalDate.parse("2026-01-03"))
+
+        assertEquals(0, repository.currentPuzzleStreak(LocalDate.parse("2026-01-04")))
+        assertEquals(LocalDate.parse("2026-01-03"), repository.lastPuzzleCompletionDate(LocalDate.parse("2026-01-04")))
+    }
+
+    @Test
+    fun dstTransitionDoesNotChangeCalendarDateStreak() {
+        val clock = Clock.fixed(
+            Instant.parse("2026-03-09T12:00:00Z"),
+            ZoneId.of("America/New_York"),
+        )
+        val recreatedRepository = PuzzleProgressRepository(catalog, dataSource, clock)
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-03-07"))
+        dataSource.markPuzzleCompleted(secondPuzzle.id, LocalDate.parse("2026-03-08"))
+
+        assertEquals(2, recreatedRepository.currentPuzzleStreak(LocalDate.parse("2026-03-08")))
+    }
+
+    @Test
+    fun repositoryUsesDeviceLocalDateAtCompletion() {
+        val clock = Clock.fixed(
+            Instant.parse("2026-01-02T02:00:00Z"),
+            ZoneId.of("America/Los_Angeles"),
+        )
+        val recreatedRepository = PuzzleProgressRepository(catalog, dataSource, clock)
+
+        recreatedRepository.markPuzzleCompleted(firstPuzzle.id)
+
+        assertEquals(setOf(LocalDate.parse("2026-01-01")), dataSource.completedDates())
+    }
+
+    @Test
+    fun completionDateRemainsStableAcrossTimeZoneChange() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-01"))
+
+        val timezoneChangedClock = Clock.fixed(
+            Instant.parse("2026-01-02T05:00:00Z"),
+            ZoneId.of("Europe/London"),
+        )
+        val recreatedRepository = PuzzleProgressRepository(catalog, dataSource, timezoneChangedClock)
+
+        assertEquals(1, recreatedRepository.currentPuzzleStreak(LocalDate.parse("2026-01-01")))
+    }
+
+    @Test
+    fun clockMovedBackwardDoesNotCountFutureCompletion() {
+        dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-03"))
+
+        assertEquals(0, repository.currentPuzzleStreak(LocalDate.parse("2026-01-02")))
+        assertNull(repository.lastPuzzleCompletionDate(LocalDate.parse("2026-01-02")))
+    }
+
     private fun puzzle(id: String, categoryId: String, order: Int) = Puzzle(
         id = id,
         categoryId = categoryId,
@@ -76,11 +161,15 @@ class PuzzleProgressRepositoryTest {
 
     private class InMemoryPuzzleProgressDataSource : PuzzleProgressDataSource {
         private val completedIds = mutableSetOf<String>()
+        private val completionDates = mutableSetOf<LocalDate>()
 
         override fun completedPuzzleIds(): Set<String> = completedIds.toSet()
 
-        override fun markPuzzleCompleted(puzzleId: String) {
+        override fun completedDates(): Set<LocalDate> = completionDates.toSet()
+
+        override fun markPuzzleCompleted(puzzleId: String, completionDate: LocalDate) {
             completedIds += puzzleId
+            completionDates += completionDate
         }
     }
 }
