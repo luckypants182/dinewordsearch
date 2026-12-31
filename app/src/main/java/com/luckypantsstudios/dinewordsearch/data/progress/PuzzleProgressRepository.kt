@@ -8,7 +8,7 @@ import java.time.LocalDate
 class PuzzleProgressRepository(
     private val catalog: PuzzleCatalog,
     private val dataSource: PuzzleProgressDataSource,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock? = null,
 ) {
     fun completedPuzzleIds(): Set<String> = dataSource.completedPuzzleIds()
 
@@ -19,11 +19,11 @@ class PuzzleProgressRepository(
         require(catalog.get(puzzleId) != null) {
             "Cannot mark unknown puzzle '$puzzleId' as completed"
         }
-        dataSource.markPuzzleCompleted(puzzleId, LocalDate.now(clock))
+        dataSource.markPuzzleCompleted(puzzleId, currentDate())
     }
 
     fun currentPuzzleStreak(): Int =
-        currentPuzzleStreak(LocalDate.now(clock))
+        currentPuzzleStreak(currentDate())
 
     fun currentPuzzleStreak(today: LocalDate): Int {
         val completedDates = dataSource.completedDates()
@@ -41,12 +41,15 @@ class PuzzleProgressRepository(
     }
 
     fun lastPuzzleCompletionDate(): LocalDate? =
-        lastPuzzleCompletionDate(LocalDate.now(clock))
+        lastPuzzleCompletionDate(currentDate())
 
     fun lastPuzzleCompletionDate(today: LocalDate): LocalDate? =
         dataSource.completedDates()
             .filter { it <= today }
             .maxOrNull()
+
+    private fun currentDate(): LocalDate =
+        if (clock == null) LocalDate.now() else LocalDate.now(clock)
 
     fun nextUnplayedPuzzle(categoryId: String): Puzzle? {
         val completedPuzzleIds = dataSource.completedPuzzleIds()

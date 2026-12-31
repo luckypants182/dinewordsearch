@@ -14,6 +14,40 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class SharedPreferencesPuzzleProgressDataSourceTest {
     @Test
+    fun repeatedPuzzleCompletionsPreserveStreakAcrossRecreation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        check(preferences.edit().clear().commit()) { "Failed to clear test preferences" }
+
+        try {
+            val firstDay = LocalDate.of(2026, 1, 1)
+            val secondDay = firstDay.plusDays(1)
+            val puzzle = Puzzle(
+                id = "nature_animals",
+                categoryId = "nature",
+                title = "Animals",
+                difficulty = PuzzleDifficulty.EASY,
+                gridWidth = 15,
+                gridHeight = 15,
+                order = 1,
+            )
+            val dataSource = SharedPreferencesPuzzleProgressDataSource(preferences)
+            dataSource.markPuzzleCompleted(puzzle.id, firstDay)
+            dataSource.markPuzzleCompleted(puzzle.id, secondDay)
+            dataSource.markPuzzleCompleted(puzzle.id, secondDay)
+
+            val recreatedDataSource = SharedPreferencesPuzzleProgressDataSource(preferences)
+            val repository = PuzzleProgressRepository(PuzzleCatalog(listOf(puzzle)), recreatedDataSource)
+
+            assertEquals(setOf(puzzle.id), repository.completedPuzzleIds())
+            assertEquals(setOf(firstDay, secondDay), recreatedDataSource.completedDates())
+            assertEquals(2, repository.currentPuzzleStreak(secondDay))
+        } finally {
+            check(preferences.edit().clear().commit()) { "Failed to clear test preferences" }
+        }
+    }
+
+    @Test
     fun completionSurvivesDataSourceAndRepositoryRecreation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -37,13 +71,11 @@ class SharedPreferencesPuzzleProgressDataSourceTest {
             )
             repository.markPuzzleCompleted(puzzle.id)
 
-            val recreatedRepository = PuzzleProgressRepository(
-                catalog,
-                SharedPreferencesPuzzleProgressDataSource(preferences),
-            )
+            val recreatedDataSource = SharedPreferencesPuzzleProgressDataSource(preferences)
+            val recreatedRepository = PuzzleProgressRepository(catalog, recreatedDataSource)
 
             assertEquals(setOf(puzzle.id), recreatedRepository.completedPuzzleIds())
-            assertEquals(setOf(LocalDate.now()), dataSource.completedDates())
+            assertEquals(setOf(LocalDate.now()), recreatedDataSource.completedDates())
         } finally {
             check(preferences.edit().clear().commit()) { "Failed to clear test preferences" }
         }

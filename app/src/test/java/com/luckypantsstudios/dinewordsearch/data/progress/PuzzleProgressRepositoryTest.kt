@@ -13,6 +13,8 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.TimeZone
 
 class PuzzleProgressRepositoryTest {
     private val firstPuzzle = puzzle("nature_animals", "nature", 1)
@@ -139,6 +141,54 @@ class PuzzleProgressRepositoryTest {
         val recreatedRepository = PuzzleProgressRepository(catalog, dataSource, timezoneChangedClock)
 
         assertEquals(1, recreatedRepository.currentPuzzleStreak(LocalDate.parse("2026-01-01")))
+    }
+
+    @Test
+    fun defaultClockUsesCurrentTimeZoneAfterRepositoryCreation() {
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT-12:00"))
+            val queryDataSource = InMemoryPuzzleProgressDataSource()
+            val queryRepository = PuzzleProgressRepository(catalog, queryDataSource)
+            val recordingDataSource = InMemoryPuzzleProgressDataSource()
+            val recordingRepository = PuzzleProgressRepository(catalog, recordingDataSource)
+            val laterDate = LocalDate.now(ZoneOffset.ofHours(14))
+            queryDataSource.markPuzzleCompleted(firstPuzzle.id, laterDate)
+
+            assertNull(queryRepository.lastPuzzleCompletionDate())
+            assertEquals(0, queryRepository.currentPuzzleStreak())
+
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT+14:00"))
+
+            assertEquals(laterDate, queryRepository.lastPuzzleCompletionDate())
+            assertEquals(1, queryRepository.currentPuzzleStreak())
+            recordingRepository.markPuzzleCompleted(firstPuzzle.id)
+            assertEquals(setOf(laterDate), recordingDataSource.completedDates())
+        } finally {
+            TimeZone.setDefault(originalTimeZone)
+        }
+    }
+
+    @Test
+    fun injectedClockRetainsItsTimeZoneAfterDeviceTimeZoneChange() {
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT-12:00"))
+            val clock = Clock.fixed(
+                Instant.parse("2026-01-02T02:00:00Z"),
+                ZoneId.of("America/Los_Angeles"),
+            )
+            val fixedRepository = PuzzleProgressRepository(catalog, dataSource, clock)
+
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT+14:00"))
+            fixedRepository.markPuzzleCompleted(firstPuzzle.id)
+
+            assertEquals(setOf(LocalDate.parse("2026-01-01")), dataSource.completedDates())
+            assertEquals(LocalDate.parse("2026-01-01"), fixedRepository.lastPuzzleCompletionDate())
+            assertEquals(1, fixedRepository.currentPuzzleStreak())
+        } finally {
+            TimeZone.setDefault(originalTimeZone)
+        }
     }
 
     @Test

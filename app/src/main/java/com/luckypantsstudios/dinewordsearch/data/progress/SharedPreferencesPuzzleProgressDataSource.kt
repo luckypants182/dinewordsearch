@@ -20,10 +20,8 @@ class SharedPreferencesPuzzleProgressDataSource(
             .filter { (key, value) ->
                 key.startsWith(COMPLETED_DATE_PREFIX) && value is String
             }
-            .mapNotNull { (key, value) ->
-                runCatching {
-                    LocalDate.parse(value as String)
-                }.getOrNull()
+            .map { (_, value) ->
+                LocalDate.parse(value as String)
             }
             .toSet()
 
@@ -32,7 +30,7 @@ class SharedPreferencesPuzzleProgressDataSource(
 
         val persisted = sharedPreferences.edit()
             .putBoolean("$COMPLETED_PUZZLE_PREFIX$puzzleId", true)
-            .putString("$COMPLETED_DATE_PREFIX$puzzleId", completionDate.toString())
+            .putString("$COMPLETED_DATE_PREFIX$completionDate", completionDate.toString())
             .commit()
         check(persisted) { "Failed to persist completion for puzzle '$puzzleId'" }
     }
