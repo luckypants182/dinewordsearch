@@ -1,5 +1,6 @@
 package com.luckypantsstudios.dinewordsearch.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import com.luckypantsstudios.dinewordsearch.data.puzzle.StarterPuzzleContent
 import com.luckypantsstudios.dinewordsearch.ui.components.mainmenu.MainMenuView
 import com.luckypantsstudios.dinewordsearch.ui.components.splash.SplashView
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -70,12 +73,24 @@ fun AppNavigation(
                 }
                 composable(Destination.MainMenu.route) {
                     val lifecycleOwner = LocalLifecycleOwner.current
+                    var loadFailed by remember { mutableStateOf(false) }
+                    var loadAttempt by remember { mutableIntStateOf(0) }
                     // Reload on every resume because the date may have changed. Selecting a
                     // puzzle can write to disk, so keep it off the main thread.
-                    LaunchedEffect(dailyDiscoveryRepository, lifecycleOwner) {
+                    LaunchedEffect(dailyDiscoveryRepository, lifecycleOwner, loadAttempt) {
                         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                            dailyPuzzle = withContext(Dispatchers.IO) {
-                                dailyDiscoveryRepository.dailyPuzzle()
+                            try {
+                                dailyPuzzle = withContext(Dispatchers.IO) {
+                                    dailyDiscoveryRepository.dailyPuzzle()
+                                }
+                                loadFailed = false
+                            } catch (e: CancellationException) {
+                                // A subclass of IllegalStateException, so it must be caught first.
+                                throw e
+                            } catch (e: IllegalStateException) {
+                                Log.w("AppNavigation", "Could not save the daily puzzle", e)
+                                dailyPuzzle = null
+                                loadFailed = true
                             }
                         }
                     }
@@ -83,6 +98,8 @@ fun AppNavigation(
                         modifier = Modifier.fillMaxSize(),
                         onBackClick = { navController.popBackStack() },
                         dailyPuzzle = dailyPuzzle,
+                        dailyPuzzleLoadFailed = loadFailed,
+                        onRetryDailyPuzzle = { loadAttempt++ },
                         dailyPuzzleWordCount = dailyPuzzle?.let {
                             StarterPuzzleContent.wordCount(it.id)
                         } ?: 0,

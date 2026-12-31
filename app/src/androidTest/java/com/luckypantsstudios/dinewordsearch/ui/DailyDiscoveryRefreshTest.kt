@@ -40,10 +40,14 @@ class DailyDiscoveryRefreshTest {
         @Volatile
         var savedOnMainThread = false
 
+        @Volatile
+        var failSaves = false
+
         override fun selectedPuzzleId(date: LocalDate) = selections[date]
 
         override fun saveSelection(date: LocalDate, puzzleId: String) {
             if (Looper.myLooper() == Looper.getMainLooper()) savedOnMainThread = true
+            check(!failSaves) { "Storage failed" }
             selections[date] = puzzleId
         }
     }
@@ -76,5 +80,22 @@ class DailyDiscoveryRefreshTest {
         waitForText(secondTitle)
         composeRule.onNodeWithText(secondTitle).assertIsDisplayed()
         assertFalse(dataSource.savedOnMainThread)
+    }
+
+    @Test
+    fun storageFailureShowsRetryThatRecovers() {
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
+        val dataSource = InMemoryDataSource().apply { failSaves = true }
+        val repository = DailyDiscoveryRepository(StarterPuzzleContent.catalog, dataSource)
+        val error = resources.getString(R.string.daily_discovery_load_error)
+        composeRule.setContent { AppNavigation(dailyDiscoveryRepository = repository) }
+        composeRule.onNodeWithText(resources.getString(R.string.splash_get_started)).performClick()
+        waitForText(error)
+
+        dataSource.failSaves = false
+        composeRule.onNodeWithText(resources.getString(R.string.daily_discovery_retry)).performClick()
+
+        waitForText(resources.getString(R.string.daily_discovery_play_action))
+        composeRule.onNodeWithText(error).assertDoesNotExist()
     }
 }

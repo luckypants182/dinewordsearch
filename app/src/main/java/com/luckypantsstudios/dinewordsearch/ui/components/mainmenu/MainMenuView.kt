@@ -46,6 +46,8 @@ fun MainMenuView(
     dailyPuzzle: Puzzle? = null,
     dailyPuzzleWordCount: Int = 0,
     onPlayDailyPuzzle: (Puzzle) -> Unit = {},
+    dailyPuzzleLoadFailed: Boolean = false,
+    onRetryDailyPuzzle: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -64,7 +66,18 @@ fun MainMenuView(
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
-            if (dailyPuzzle != null) {
+            if (dailyPuzzleLoadFailed) {
+                Text(
+                    text = stringResource(R.string.daily_discovery_load_error),
+                    modifier = Modifier.padding(top = UISpacing.Large),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+                TextButton(onClick = onRetryDailyPuzzle) {
+                    Text(text = stringResource(R.string.daily_discovery_retry))
+                }
+            } else if (dailyPuzzle != null) {
                 DailyDiscoveryCard(
                     puzzle = dailyPuzzle,
                     wordCount = dailyPuzzleWordCount,
