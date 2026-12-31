@@ -6,13 +6,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -20,11 +23,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luckypantsstudios.dinewordsearch.data.puzzle.DailyDiscoveryRepository
+import com.luckypantsstudios.dinewordsearch.data.puzzle.Puzzle
 import com.luckypantsstudios.dinewordsearch.data.puzzle.SharedPreferencesDailyDiscoveryDataSource
 import com.luckypantsstudios.dinewordsearch.data.puzzle.StarterPuzzleContent
 import com.luckypantsstudios.dinewordsearch.ui.components.mainmenu.MainMenuView
 import com.luckypantsstudios.dinewordsearch.ui.components.splash.SplashView
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 private fun rememberDailyDiscoveryRepository(): DailyDiscoveryRepository {
@@ -43,6 +49,10 @@ fun AppNavigation(
     dailyDiscoveryRepository: DailyDiscoveryRepository = rememberDailyDiscoveryRepository(),
 ) {
     DineWordSearchTheme {
+        // Held above the NavHost so the card doesn't disappear while reloading on return.
+        var dailyPuzzle by remember(dailyDiscoveryRepository) {
+            mutableStateOf<Puzzle?>(null)
+        }
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background
@@ -59,13 +69,15 @@ fun AppNavigation(
                     )
                 }
                 composable(Destination.MainMenu.route) {
-                    var dailyPuzzle by remember(dailyDiscoveryRepository) {
-                        mutableStateOf(dailyDiscoveryRepository.dailyPuzzle())
-                    }
-                    // The date may have changed while the menu was hidden or in the background.
-                    LifecycleResumeEffect(dailyDiscoveryRepository) {
-                        dailyPuzzle = dailyDiscoveryRepository.dailyPuzzle()
-                        onPauseOrDispose {}
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    // Reload on every resume because the date may have changed. Selecting a
+                    // puzzle can write to disk, so keep it off the main thread.
+                    LaunchedEffect(dailyDiscoveryRepository, lifecycleOwner) {
+                        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                            dailyPuzzle = withContext(Dispatchers.IO) {
+                                dailyDiscoveryRepository.dailyPuzzle()
+                            }
+                        }
                     }
                     MainMenuView(
                         modifier = Modifier.fillMaxSize(),
