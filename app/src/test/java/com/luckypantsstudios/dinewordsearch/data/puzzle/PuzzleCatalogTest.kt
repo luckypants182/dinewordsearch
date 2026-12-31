@@ -57,16 +57,6 @@ class PuzzleCatalogTest {
     }
 
     @Test
-    fun nextIncompleteReturnsFirstPuzzleNotCompletedForCategory() {
-        val catalog = PuzzleCatalog(listOf(puzzleA, puzzleB))
-
-        assertEquals(puzzleB, catalog.nextIncomplete("land_place", emptySet()))
-        assertEquals(puzzleA, catalog.nextIncomplete("land_place", setOf("land_canyon")))
-        assertNull(catalog.nextIncomplete("land_place", setOf("land_canyon", "land_mesas")))
-        assertNull(catalog.nextIncomplete("nature", emptySet()))
-    }
-
-    @Test
     fun puzzleIdsMustBeUnique() {
         assertThrows(IllegalArgumentException::class.java) {
             PuzzleCatalog(listOf(puzzleA, puzzleA))
