@@ -166,6 +166,8 @@ object StarterPuzzleContent {
     }
     val catalog: PuzzleCatalog
 
+    fun wordCount(puzzleId: String): Int = puzzleWords.count { it.puzzleId == puzzleId }
+
     init {
         val puzzles = seeds.map { it.puzzle }
         val issues = PuzzleContentValidator { word ->
