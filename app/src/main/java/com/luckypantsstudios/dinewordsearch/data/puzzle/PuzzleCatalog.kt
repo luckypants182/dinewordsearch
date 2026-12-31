@@ -17,7 +17,4 @@ class PuzzleCatalog(puzzles: List<Puzzle> = emptyList()) {
         puzzles.filter { it.categoryId == categoryId }
 
     fun get(id: String): Puzzle? = puzzles.find { it.id == id }
-
-    fun nextIncomplete(categoryId: String, completedPuzzleIds: Set<String>): Puzzle? =
-        listByCategory(categoryId).firstOrNull { it.id !in completedPuzzleIds }
 }

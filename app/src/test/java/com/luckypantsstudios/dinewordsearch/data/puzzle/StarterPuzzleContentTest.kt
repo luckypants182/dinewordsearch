@@ -77,12 +77,10 @@ class StarterPuzzleContentTest {
     }
 
     @Test
-    fun natureHasTwoOrderedPuzzlesForNextIncompleteSelection() {
+    fun natureHasTwoPuzzlesInStableCatalogOrder() {
         val puzzles = content.catalog.listByCategory("nature")
 
         assertEquals(listOf("nature_animals", "nature_plants_weather"), puzzles.map { it.id })
-        assertEquals(puzzles[0], content.catalog.nextIncomplete("nature", emptySet()))
-        assertEquals(puzzles[1], content.catalog.nextIncomplete("nature", setOf(puzzles[0].id)))
     }
 
     @Test
