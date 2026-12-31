@@ -26,8 +26,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luckypantsstudios.dinewordsearch.data.puzzle.DailyDiscoveryRepository
 import com.luckypantsstudios.dinewordsearch.data.puzzle.Puzzle
+import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleRepository
 import com.luckypantsstudios.dinewordsearch.data.puzzle.SharedPreferencesDailyDiscoveryDataSource
-import com.luckypantsstudios.dinewordsearch.data.puzzle.StarterPuzzleContent
 import com.luckypantsstudios.dinewordsearch.ui.components.mainmenu.MainMenuView
 import com.luckypantsstudios.dinewordsearch.ui.components.splash.SplashView
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
@@ -36,11 +36,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-private fun rememberDailyDiscoveryRepository(): DailyDiscoveryRepository {
+private fun rememberDailyDiscoveryRepository(puzzleRepository: PuzzleRepository): DailyDiscoveryRepository {
     val context = LocalContext.current
-    return remember(context) {
+    return remember(context, puzzleRepository) {
         DailyDiscoveryRepository(
-            StarterPuzzleContent.catalog,
+            puzzleRepository.catalog,
             SharedPreferencesDailyDiscoveryDataSource.from(context),
         )
     }
@@ -49,7 +49,8 @@ private fun rememberDailyDiscoveryRepository(): DailyDiscoveryRepository {
 @Composable
 fun AppNavigation(
     navController: NavHostController = rememberNavController(),
-    dailyDiscoveryRepository: DailyDiscoveryRepository = rememberDailyDiscoveryRepository(),
+    puzzleRepository: PuzzleRepository = remember { PuzzleRepository() },
+    dailyDiscoveryRepository: DailyDiscoveryRepository = rememberDailyDiscoveryRepository(puzzleRepository),
 ) {
     DineWordSearchTheme {
         // Held above the NavHost so the card doesn't disappear while reloading on return.
@@ -100,9 +101,6 @@ fun AppNavigation(
                         dailyPuzzle = dailyPuzzle,
                         dailyPuzzleLoadFailed = loadFailed,
                         onRetryDailyPuzzle = { loadAttempt++ },
-                        dailyPuzzleWordCount = dailyPuzzle?.let {
-                            StarterPuzzleContent.wordCount(it.id)
-                        } ?: 0,
                         onPlayDailyPuzzle = { puzzle ->
                             navController.navigate(Destination.puzzleRoute(puzzle.id))
                         },
@@ -115,7 +113,7 @@ fun AppNavigation(
                     ),
                 ) { backStackEntry ->
                     val puzzleId = backStackEntry.arguments?.getString("puzzleId")
-                    val puzzle = puzzleId?.let(StarterPuzzleContent.catalog::get)
+                    val puzzle = puzzleId?.let(puzzleRepository::get)
                     androidx.compose.foundation.layout.Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = androidx.compose.ui.Alignment.Center,

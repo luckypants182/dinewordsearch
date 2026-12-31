@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.data.puzzle.Puzzle
 import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleDifficulty
+import com.luckypantsstudios.dinewordsearch.data.vocabulary.WordEntry
 import com.luckypantsstudios.dinewordsearch.ui.components.mainmenu.MainMenuView
 import com.luckypantsstudios.dinewordsearch.ui.theme.DineWordSearchTheme
 import org.junit.Assert.assertEquals
@@ -34,6 +35,9 @@ class MainMenuViewTest {
         gridWidth = 15,
         gridHeight = 15,
         order = 1,
+        words = (1..8).map { index ->
+            WordEntry(id = "word_$index", writtenForm = "Word $index")
+        },
     )
 
     @Test
@@ -83,7 +87,6 @@ class MainMenuViewTest {
                 MainMenuView(
                     onBackClick = {},
                     dailyPuzzle = dailyPuzzle,
-                    dailyPuzzleWordCount = 8,
                     onPlayDailyPuzzle = { playedPuzzle = it },
                 )
             }

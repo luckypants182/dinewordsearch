@@ -11,7 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.luckypantsstudios.dinewordsearch.R
 import com.luckypantsstudios.dinewordsearch.data.puzzle.DailyDiscoveryDataSource
 import com.luckypantsstudios.dinewordsearch.data.puzzle.DailyDiscoveryRepository
-import com.luckypantsstudios.dinewordsearch.data.puzzle.StarterPuzzleContent
+import com.luckypantsstudios.dinewordsearch.data.puzzle.PuzzleRepository
 import com.luckypantsstudios.dinewordsearch.navigation.AppNavigation
 import java.time.Clock
 import java.time.Instant
@@ -63,9 +63,9 @@ class DailyDiscoveryRefreshTest {
         val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
         val clock = MutableClock(Instant.parse("2026-01-01T12:00:00Z"))
         val dataSource = InMemoryDataSource()
-        val repository = DailyDiscoveryRepository(StarterPuzzleContent.catalog, dataSource, clock)
+        val repository = DailyDiscoveryRepository(PuzzleRepository().catalog, dataSource, clock)
         // A separate store, so that only the app saves selections to the one under test.
-        val expected = DailyDiscoveryRepository(StarterPuzzleContent.catalog, InMemoryDataSource())
+        val expected = DailyDiscoveryRepository(PuzzleRepository().catalog, InMemoryDataSource())
         val firstTitle = requireNotNull(expected.dailyPuzzle(LocalDate.of(2026, 1, 1))).title
         val secondTitle = requireNotNull(expected.dailyPuzzle(LocalDate.of(2026, 1, 2))).title
         composeRule.setContent { AppNavigation(dailyDiscoveryRepository = repository) }
@@ -86,7 +86,7 @@ class DailyDiscoveryRefreshTest {
     fun storageFailureShowsRetryThatRecovers() {
         val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
         val dataSource = InMemoryDataSource().apply { failSaves = true }
-        val repository = DailyDiscoveryRepository(StarterPuzzleContent.catalog, dataSource)
+        val repository = DailyDiscoveryRepository(PuzzleRepository().catalog, dataSource)
         val error = resources.getString(R.string.daily_discovery_load_error)
         composeRule.setContent { AppNavigation(dailyDiscoveryRepository = repository) }
         composeRule.onNodeWithText(resources.getString(R.string.splash_get_started)).performClick()
