@@ -27,7 +27,6 @@ class PuzzleProgressRepository(
 
     fun currentPuzzleStreak(today: LocalDate): Int {
         val completedDates = dataSource.completedDates()
-            .filter { it <= today }
 
         if (today !in completedDates) return 0
 

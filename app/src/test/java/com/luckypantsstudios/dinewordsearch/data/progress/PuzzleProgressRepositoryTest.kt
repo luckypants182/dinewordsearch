@@ -80,6 +80,33 @@ class PuzzleProgressRepositoryTest {
     }
 
     @Test
+    fun longStreakUsesSetMembershipWithoutScanningHistory() {
+        val today = LocalDate.of(2026, 1, 1)
+        val days = 3650
+        val dates = (0 until days).map { today.minusDays(it.toLong()) }.toSet() + today.plusDays(1)
+        var containsCalls = 0
+        var iteratorCalls = 0
+        val countingDates = object : Set<LocalDate> by dates {
+            override fun contains(element: LocalDate): Boolean {
+                containsCalls++
+                return dates.contains(element)
+            }
+
+            override fun iterator(): Iterator<LocalDate> {
+                iteratorCalls++
+                return dates.iterator()
+            }
+        }
+        val countingDataSource = object : PuzzleProgressDataSource by dataSource {
+            override fun completedDates(): Set<LocalDate> = countingDates
+        }
+
+        assertEquals(days, PuzzleProgressRepository(catalog, countingDataSource).currentPuzzleStreak(today))
+        assertEquals(days + 2, containsCalls)
+        assertEquals(0, iteratorCalls)
+    }
+
+    @Test
     fun missedCalendarDateDropsCurrentStreakToZero() {
         dataSource.markPuzzleCompleted(firstPuzzle.id, LocalDate.parse("2026-01-01"))
 
